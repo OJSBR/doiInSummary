@@ -31,6 +31,7 @@ describe('DOI in Summary plugin', function() {
 
 	// Requests carry the browser's User-Agent: OJS 3.3 drops a session whose agent changes.
 	const request = (options) => cy.window({log: false}).then((win) => cy.request(Object.assign(
+		{timeout: 90000},
 		typeof options === 'string' ? {url: options} : options,
 		{headers: Object.assign({'User-Agent': win.navigator.userAgent}, (typeof options === 'string' ? {} : options.headers) || {})}
 	)));
@@ -107,6 +108,12 @@ describe('DOI in Summary plugin', function() {
 	};
 
 	// ---- end of helpers ----
+
+	// The first requests to a new server of the CI build its caches and may run its scheduled
+	// tasks, which keeps it busy for more than a minute: wait for that once, before the tests.
+	before(function() {
+		cy.request({url: pageUrl(''), timeout: 180000, failOnStatusCode: false});
+	});
 
 	it('Enables the plugin', function() {
 		login(adminUser, adminPassword);
